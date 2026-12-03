@@ -1,6 +1,6 @@
 {
   "name": "eslint-plugin-object-max-inline-spaces",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ESLint rule: break objects onto separate lines when their inline form has more than N spaces",
   "keywords": [
     "eslint",
