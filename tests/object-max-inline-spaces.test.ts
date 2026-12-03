@@ -57,6 +57,23 @@ ruleTester.run('object-max-inline-spaces', objectMaxInlineSpaces, {
 		{
 			code: 'const o = {a, b, c, d};',
 			options: [{ objectCurlySpacing: 'never' }]
+		},
+		// maxSimple: shorthand and plain-name spreads use their own limit
+		{
+			code: 'const o = { a, b, c, d, e, f };',
+			options: [{ maxSimple: 10 }]
+		},
+		{
+			code: 'const o = { a, ...b, c, ...d, e };',
+			options: [{ maxSimple: 10 }]
+		},
+		{
+			code: 'const { a, b, c, d, ...rest } = o;',
+			options: [{ maxSimple: 10 }]
+		},
+		{
+			code: 'const o = { a, b, c, d, e, f, g, h, i, j, k, l, m, n };',
+			options: [{ maxSimple: Infinity }]
 		}
 	],
 	invalid: [
@@ -173,6 +190,54 @@ ruleTester.run('object-max-inline-spaces', objectMaxInlineSpaces, {
   a: b + c
 };`,
 			errors: [{ messageId: 'tooManySpaces', data: { spaces: 5, max: 4 } }]
+		},
+		{
+			// simple object over maxSimple
+			code: 'const o = { a, b, c, d };',
+			output: `const o = {
+  a,
+  b,
+  c,
+  d
+};`,
+			options: [{ max: 10, maxSimple: 4 }],
+			errors: [{ messageId: 'tooManySpaces', data: { spaces: 5, max: 4 } }]
+		},
+		{
+			// simple object within maxSimple must stay inline when consistent
+			code: `const o = {
+  a,
+  b,
+  c,
+  d,
+  e
+};`,
+			output: 'const o = { a, b, c, d, e };',
+			options: [{ maxSimple: 10 }],
+			errors: [{ messageId: 'shouldBeInline', data: { spaces: 6, max: 10 } }]
+		},
+		// not simple: a key with a value, a key with a plain-name value, a spread of a member expression, a method
+		...([
+			['a, b: 1, c', 'a,\n  b: 1,\n  c'],
+			['a, b: c, d', 'a,\n  b: c,\n  d'],
+			['a, ...b.c, d, e', 'a,\n  ...b.c,\n  d,\n  e'],
+			['a, b() {}, c', 'a,\n  b() {},\n  c']
+		] as const).map(([inline, split]) => ({
+			code: `const o = { ${inline} };`,
+			output: `const o = {\n  ${split}\n};`,
+			options: [{ maxSimple: 100 }] as [{ maxSimple: number }],
+			errors: [{ messageId: 'tooManySpaces' as const }]
+		})),
+		{
+			// a default value makes a destructured property non-simple
+			code: 'const { a = 1, b, c } = o;',
+			output: `const {
+  a = 1,
+  b,
+  c
+} = o;`,
+			options: [{ maxSimple: 100 }],
+			errors: [{ messageId: 'tooManySpaces' }]
 		},
 		{
 			// reported, but not auto-fixed, when comments sit between properties

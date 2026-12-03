@@ -5,6 +5,11 @@ export type Options = [
 		/** Max number of spaces an object may contain when written on one line. */
 		max?: number;
 		/**
+		 * Limit for simple objects, whose properties are all shorthand (`a`) or spreads of a plain name (`...a`).
+		 * Defaults to `max`. Use `Infinity` to never split simple objects.
+		 */
+		maxSimple?: number;
+		/**
 		 * `true`: an object that fits within `max` must be on one line.
 		 * `false`: it may be on one line or fully multiline (but not a mix of both).
 		 */
@@ -49,6 +54,7 @@ export const objectMaxInlineSpaces = createRule<Options, MessageIds>({
 				type: 'object',
 				properties: {
 					max: { type: 'integer', minimum: 0 },
+					maxSimple: { type: 'number', minimum: 0 },
 					consistent: { type: 'boolean' },
 					objectCurlySpacing: { type: 'string', enum: ['always', 'never'] },
 					indent: { oneOf: [{ type: 'integer', minimum: 0 }, { type: 'string', enum: ['tab'] }] }
@@ -66,6 +72,7 @@ export const objectMaxInlineSpaces = createRule<Options, MessageIds>({
 
 	create(context, [options]) {
 		const max = options.max ?? 4;
+		const maxSimple = options.maxSimple ?? max;
 		const consistent = options.consistent ?? true;
 		const pad = (options.objectCurlySpacing ?? 'always') === 'always' ? 1 : 0;
 		const indentUnit = options.indent === 'tab' ? '\t' : ' '.repeat(options.indent ?? 2);
@@ -153,6 +160,15 @@ export const objectMaxInlineSpaces = createRule<Options, MessageIds>({
 			return spaces;
 		}
 
+		/** Every property is shorthand (`a`) or a spread of a plain name (`...a`). */
+		function isSimple(node: ObjectNode): boolean {
+			return node.properties.every(prop => {
+				if (prop.type === 'Property')
+					return prop.shorthand && prop.value.type === 'Identifier';
+				return prop.argument.type === 'Identifier';
+			});
+		}
+
 		function check(node: ObjectNode) {
 			if (node.properties.length === 0)
 				return;
@@ -160,13 +176,14 @@ export const objectMaxInlineSpaces = createRule<Options, MessageIds>({
 			const { open, close } = getBraces(node);
 			const gaps = getStructuralGaps(node, open, close);
 			const spaces = countSpaces(open, close, gaps);
+			const limit = isSimple(node) ? maxSimple : max;
 
 			const isInline = gaps.every(g => !g.hasNewline);
 			const isMultiline = gaps.every(g => g.hasNewline);
 			const hasComments = gaps.some(g => g.hasComments);
 
 			const loc = { start: open.loc.start, end: close.loc.end };
-			const data = { spaces, max };
+			const data = { spaces, max: limit };
 
 			const toMultiline = (fixer: TSESLint.RuleFixer) => {
 				if (hasComments)
@@ -193,7 +210,7 @@ export const objectMaxInlineSpaces = createRule<Options, MessageIds>({
 				});
 			};
 
-			if (spaces > max) {
+			if (spaces > limit) {
 				if (!isMultiline)
 					context.report({ node, loc, messageId: 'tooManySpaces', data, fix: toMultiline });
 			}

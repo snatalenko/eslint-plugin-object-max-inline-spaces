@@ -41,8 +41,15 @@ export default [
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `max` | `4` | Max spaces in the one-line form (`{ a, b, c }` has 4). |
+| `maxSimple` | `max` | Limit for simple objects, where every property is shorthand (`a`) or a spread of a plain name (`...a`). `Infinity` never splits them. |
 | `consistent` | `true` | `true`: objects within `max` must be on one line. `false`: one line or fully multiline, never a mix. |
 | `objectCurlySpacing` | `'always'` | Whether the one-line form has padding inside braces (`{ a }` vs `{a}`). Affects counting and the fixer. |
 | `indent` | `2` | Indent unit (`number` or `'tab'`) the fixer uses when splitting. |
+
+```js
+// max: 4, maxSimple: 10
+const { a, b, c, d, ...rest } = props;  // ok: simple, 6 spaces
+return { a, b: 1, c };                  // error: `b: 1` is not simple, 5 spaces > 4
+```
 
 Applies to object literals and destructuring patterns. Autofixes in both directions; objects with comments between properties are reported but not fixed.
