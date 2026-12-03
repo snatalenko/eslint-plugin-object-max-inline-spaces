@@ -1,0 +1,62 @@
+{
+  "name": "eslint-plugin-object-max-inline-spaces",
+  "version": "0.1.0",
+  "description": "ESLint rule: break objects onto separate lines when their inline form has more than N spaces",
+  "keywords": [
+    "eslint",
+    "eslintplugin",
+    "eslint-plugin",
+    "object",
+    "formatting"
+  ],
+  "author": {
+    "name": "Stanislav Natalenko",
+    "url": "https://natalenko.com/about/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/snatalenko/eslint-plugin-object-max-inline-spaces.git"
+  },
+  "homepage": "https://github.com/snatalenko/eslint-plugin-object-max-inline-spaces#readme",
+  "bugs": {
+    "url": "https://github.com/snatalenko/eslint-plugin-object-max-inline-spaces/issues"
+  },
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": "^18.18.0 || ^20.9.0 || >=21.1.0"
+  },
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": {
+    "eslint": ">=9"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@typescript-eslint/utils": "^8.74.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@typescript-eslint/parser": "^8.74.0",
+    "@typescript-eslint/rule-tester": "^8.74.0",
+    "eslint": "^10.16.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
